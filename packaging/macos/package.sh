@@ -136,7 +136,21 @@ diskutil_help="$(diskutil image create from --help 2>&1 || true)"
 if [[ "$diskutil_help" == *--volumeName* ]]; then
   diskutil image create from --format UDZO --volumeName "$name" "$stage" "$dmg" >/dev/null
 else
-  hdiutil create -quiet -volname "$name" -srcfolder "$stage" -format UDZO -ov "$dmg"
+  # hdiutil sometimes fails with "Resource busy" while the system scans the new image (often on CI Macs), so it is
+  # tried a few times, with its errors shown.
+  made=""
+  for attempt in 1 2 3 4 5; do
+    if hdiutil create -volname "$name" -srcfolder "$stage" -format UDZO -ov "$dmg"; then
+      made=1
+      break
+    fi
+    echo "hdiutil create failed (attempt $attempt of 5); trying again" >&2
+    sleep $((attempt * 5))
+  done
+  if [ -z "$made" ]; then
+    echo "error: hdiutil could not make $dmg" >&2
+    exit 1
+  fi
 fi
 rm -rf "$stage"
 if [ "$identity" != "-" ]; then
