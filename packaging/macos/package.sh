@@ -130,8 +130,10 @@ codesign --verify --strict "$app"
 mkdir -p "$stage"
 ditto "$app" "$stage/$name.app"
 ln -s /Applications "$stage/Applications"
-# `diskutil image` replaces `hdiutil create` on newer macOS; older systems only have the latter.
-if diskutil image create from --help >/dev/null 2>&1; then
+# `diskutil image` replaces `hdiutil create` on newer macOS; older systems only have the latter, and macOS 15 has a
+# `diskutil image` without --volumeName, so it is used only where its help lists that option.
+diskutil_help="$(diskutil image create from --help 2>&1 || true)"
+if [[ "$diskutil_help" == *--volumeName* ]]; then
   diskutil image create from --format UDZO --volumeName "$name" "$stage" "$dmg" >/dev/null
 else
   hdiutil create -quiet -volname "$name" -srcfolder "$stage" -format UDZO -ov "$dmg"
