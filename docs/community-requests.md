@@ -21,6 +21,7 @@ To suggest something, [open an issue](https://github.com/juansebsol/re-pixel/iss
 | [7](#7-keep-the-original-files-date) | Keep the original file's date | Export | 2026-12-14, [GitHub #19](https://github.com/juansebsol/re-pixel/issues/19) | New |
 | [8](#8-cuda-on-nvidia-graphics-cards) | CUDA on NVIDIA graphics cards | Graphics cards | 2026-12-13, [GitHub #16](https://github.com/juansebsol/re-pixel/issues/16) | New |
 | [9](#9-save-settings-as-named-presets) | Save settings as named presets | Settings | 2026-12-20 | New |
+| [10](#10-an-appimage-for-linux) | An AppImage for Linux | Linux | 2026-12-18, [GitHub #29](https://github.com/juansebsol/re-pixel/issues/29) | New |
 
 ## 1. Choose which graphics card runs the models
 
@@ -198,6 +199,35 @@ To suggest something, [open an issue](https://github.com/juansebsol/re-pixel/iss
   `crates/engine`; the settings column in `crates/ui-egui/src/panels.rs` and the settings store in
   `crates/ui-egui/src/settings.rs`; the `upscale` options in `apps/repixel-cli/src/main.rs`.
   [Architecture](architecture.md) already plans presets in the `repixel-jobs` crate (phase 4).
+- **Status:** New.
+
+## 10. An AppImage for Linux
+
+- **Asked:** 2026-12-18 in [GitHub issue #29](https://github.com/juansebsol/re-pixel/issues/29), in one line with no
+  more detail.
+- **What they want:** RePixel as an AppImage: one file that runs on most Linux systems without installing anything.
+- **Today:** since 0.3.0 there are a `.deb`, an `.rpm` and a `.tar.gz`. The `.tar.gz` is the closest: it runs anywhere
+  once unpacked, but it is a folder rather than one file, and it adds no menu entry. A Flatpak is planned (request 4).
+  One part of the [Windows and Linux plan](design/windows-linux.md) says the Flatpak replaces an AppImage, and another
+  lists both for later. The two formats can both be offered: a Flatpak is installed and updated through Flathub, and an
+  AppImage is downloaded and run.
+- **What it would take:**
+  - an AppImage built from what `package.sh` already makes: the two programs, the menu entry, the icons and the
+    software-centre description. It would be `RePixel-<version>-linux-<arch>.AppImage` for x86_64 and aarch64, built on
+    Ubuntu 22.04 like the other packages;
+  - nothing else bundled: the programs need only glibc 2.35 and libgcc_s, which `package.sh` already checks. The
+    graphics drivers and the Vulkan loader come from the system, as they do for the other packages;
+  - deciding whether `repixel-cli` can be run from the AppImage too, or only the desktop app;
+  - the runtime that starts an AppImage is shipped inside every file, so its licence, and the licence of the FUSE
+    library it includes, must be on standards/licences.md first. The current runtime should be used, since it does not
+    need the `libfuse2` that new Ubuntu versions leave out;
+  - no sandbox, so the shared models folder (`~/.config/ArtCraft`) and the graphics card work as they do in the other
+    packages;
+  - building it in CI with the other Linux packages and checking that it starts and its `repixel-cli` runs, on Ubuntu
+    and on Fedora, then adding it to the draft release;
+  - updates by hand at first: people download each new version. An AppImage can carry update information later.
+- **Code:** `packaging/linux/package.sh` and `packaging/linux/test-install.sh`, the `linux` job in
+  `.github/workflows/packages.yml`, and `packaging/README.md`.
 - **Status:** New.
 
 ## Adding a request
