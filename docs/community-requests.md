@@ -20,6 +20,7 @@ To suggest something, [open an issue](https://github.com/juansebsol/re-pixel/iss
 | [6](#6-remove-dust-and-scratches-from-film-scans) | Remove dust and scratches from film scans | Restoration | 2026-12-12, [GitHub #13](https://github.com/juansebsol/re-pixel/issues/13) | New |
 | [7](#7-keep-the-original-files-date) | Keep the original file's date | Export | 2026-12-14, [GitHub #19](https://github.com/juansebsol/re-pixel/issues/19) | New |
 | [8](#8-cuda-on-nvidia-graphics-cards) | CUDA on NVIDIA graphics cards | Graphics cards | 2026-12-13, [GitHub #16](https://github.com/juansebsol/re-pixel/issues/16) | New |
+| [9](#9-save-settings-as-named-presets) | Save settings as named presets | Settings | 2026-12-20 | New |
 
 ## 1. Choose which graphics card runs the models
 
@@ -163,6 +164,40 @@ To suggest something, [open an issue](https://github.com/juansebsol/re-pixel/iss
 - **Code:** the `burn` features in `crates/upscale-burn/Cargo.toml` and `crates/upscale-diffusion/Cargo.toml`, the
   runners' device choice, `Turns::for_this_computer`, `activations` and `HostLinear::upload` in
   `crates/upscale-diffusion`, and `fine_detail_offered` in `crates/inference/src/room.rs`.
+- **Status:** New.
+
+## 9. Save settings as named presets
+
+- **Asked:** 2026-12-20, by someone using RePixel on an iMac with an M3 and 16 GB of memory; where it was asked was
+  not recorded.
+- **What they want:** to save all the settings of a run under a name, and set the app up again in one step instead of
+  changing four or five settings each time. Their example is a "Halftone Remove" preset: Fine detail, New detail 2,
+  Size 1×, Real detail ⅓, and so on.
+- **Today:** each image keeps its own settings: the model, the size, real detail, new detail, the adjustments
+  (sharpen, denoise, compression repair) and faces (`EnhanceSettings`). An image opened next starts with the last
+  settings chosen, and Apply to All Images (`enhance.apply_to_all`) gives every open image the selected image's
+  settings. Nothing can be saved under a name. When RePixel closes, only the default scale and the photo model's
+  version (both in Preferences) are kept, and everything else starts from its default next time. On the command line, a
+  shell script or alias around `repixel-cli upscale` with its options works as a preset.
+- **What it would take:**
+  - a preset: a name and the image settings above. Crop, rotation and straightening stay with each picture. Still to
+    decide: whether a preset also holds the export choices (format, quality, name suffix);
+  - presets kept between runs where both the window and the CLI can read them. The window's settings are in
+    `crates/ui-egui`, which the CLI does not read;
+  - registered engine commands to list, save, apply, rename and delete presets, so the window, the CLI and automation
+    all do the same thing;
+  - in the settings column: a choice of preset, Save as Preset…, and a way to rename and delete presets. It shows when
+    a setting has been changed since the preset was chosen. Usable by keyboard, with the text translated;
+  - `repixel-cli upscale --preset NAME`, and `repixel-cli presets` to list, save and delete them;
+  - checking a preset when it is loaded and when it is applied. A preset file can be edited by hand or come from
+    another version. If a preset names a model that is not installed, applying it says so and offers the download. If
+    it names a model or value this version does not know, it is refused with the reason and not applied partly;
+  - a test that a preset saved from one image and applied to another gives it the same settings, and one that a
+    preset naming an unknown model is refused.
+- **Code:** `EnhanceSettings` in `crates/core/src/settings.rs`; `State::settings` and `enhance.apply_to_all` in
+  `crates/engine`; the settings column in `crates/ui-egui/src/panels.rs` and the settings store in
+  `crates/ui-egui/src/settings.rs`; the `upscale` options in `apps/repixel-cli/src/main.rs`.
+  [Architecture](architecture.md) already plans presets in the `repixel-jobs` crate (phase 4).
 - **Status:** New.
 
 ## Adding a request
